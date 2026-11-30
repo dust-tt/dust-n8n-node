@@ -6,8 +6,14 @@ import {
 	IHttpRequestMethods,
 	ILoadOptionsFunctions,
 	INodePropertyOptions,
+	JsonObject,
+	NodeApiError,
 	NodeConnectionTypes,
 } from 'n8n-workflow';
+
+function isJsonObject(value: unknown): value is JsonObject {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
 export class Dust implements INodeType {
 	description: INodeTypeDescription = {
@@ -16,6 +22,7 @@ export class Dust implements INodeType {
 		icon: 'file:dust.svg',
 		group: ['transform'],
 		version: 1,
+		usableAsTool: true,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description: 'Interact with Dust API',
 		defaults: {
@@ -316,7 +323,10 @@ export class Dust implements INodeType {
 						}))
 						.sort((a: any, b: any) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 				} catch (error) {
-					throw error;
+					throw new NodeApiError(
+						this.getNode(),
+						isJsonObject(error) ? error : { message: String(error) },
+					);
 				}
 			},
 		},
@@ -469,7 +479,11 @@ export class Dust implements INodeType {
 					});
 					continue;
 				}
-				throw error;
+				throw new NodeApiError(
+					this.getNode(),
+					isJsonObject(error) ? error : { message: String(error) },
+					{ itemIndex: i },
+				);
 			}
 		}
 

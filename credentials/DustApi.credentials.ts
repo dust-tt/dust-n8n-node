@@ -2,12 +2,14 @@ import {
 	IAuthenticateGeneric,
 	ICredentialTestRequest,
 	ICredentialType,
+	Icon,
 	INodeProperties,
 } from 'n8n-workflow';
 
 export class DustApi implements ICredentialType {
 	name = 'dustApi';
 	displayName = 'Dust API';
+	icon: Icon = 'file:../nodes/Dust/dust.svg';
 	documentationUrl = 'https://docs.dust.tt/docs/n8n';
 
 	authenticate: IAuthenticateGeneric = {
