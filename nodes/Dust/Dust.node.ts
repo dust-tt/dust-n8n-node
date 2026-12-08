@@ -161,9 +161,9 @@ export class Dust implements INodeType {
 						name: 'shareWithGroups',
 						type: 'string',
 						placeholder: 'Workspace, Engineering',
-						default: '',
+						default: 'Workspace',
 						description:
-							'Comma-separated names of workspace groups that get access to the conversation',
+							'Comma-separated names of workspace groups that get access to the conversation. Defaults to the Workspace group, which includes every member. Leave empty to share with no group.',
 					},
 					{
 						displayName: 'Timezone',
@@ -358,7 +358,9 @@ export class Dust implements INodeType {
 							.filter((entry) => entry.length > 0);
 					const sharedWith = [
 						...splitList(additionalFields.shareWithEmails).map((email) => ({ email })),
-						...splitList(additionalFields.shareWithGroups).map((groupName) => ({ groupName })),
+						...splitList(additionalFields.shareWithGroups ?? 'Workspace').map((groupName) => ({
+							groupName,
+						})),
 					];
 
 					const body: IDataObject = {
